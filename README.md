@@ -204,12 +204,17 @@ sbx exec "<sandbox-name>" bash -lc 'bash /tmp/<workspace>/dependency-firewall-pr
 System Python in Debian-based agent images is externally managed (PEP 668),
 so install Python packages with `uv` or into a virtual environment.
 
-### Custom Snyk API base (`SNYK_API`)
+### Regional Snyk API endpoints (`SNYK_API`)
 
-By default Agent Scan and Agent Guard talk to `https://api.snyk.io`. Set `SNYK_API` to
-point them at a different Snyk API base instead — the kit passes it to
-`guard install` as `--url`, and to `scan` as `--analysis-url` with the same
-path Agent Scan uses by default (only the host changes):
+When `SNYK_API` is unset, Agent Scan and Agent Guard use the US default
+(`https://api.snyk.io`). For Snyk regional hosting and data residency, set
+`SNYK_API` to your region's Snyk API URL from
+[Regional hosting and data residency](https://docs.snyk.io/snyk-data-and-governance/regional-hosting-and-data-residency#regional-urls).
+The kit passes it to `guard install --url` and to `scan` `--analysis-url`
+(`${SNYK_API}/hidden/mcp-scan/analysis-machine?version=2026-07-10`), and the
+`**.snyk.io` network allowlist already covers regional `snyk.io` hosts.
+
+For example, to use the AU (`SNYK-AU-01`) instance:
 
 ```bash
 sbx run docker.io/sbx/claude:2.1.267 \
@@ -217,7 +222,7 @@ sbx run docker.io/sbx/claude:2.1.267 \
   --name "$(hostname)-sandbox" \
   -e SNYK_COMPONENTS=scan,guard \
   -e SNYK_ADS_PUSH_KEY \
-  -e SNYK_API=https://api.example-region.snyk.io
+  -e SNYK_API=https://api.au.snyk.io
 ```
 
 ## Corporate certificates and network access
